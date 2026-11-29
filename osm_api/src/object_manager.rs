@@ -158,7 +158,7 @@ pub fn cache_object(&self, object: &OSMObject) -> Result<()> {
     fn get_cached_object(&self, id: &str) -> Result<Option<OSMObject>> {
         let txn = self.cache.begin_read()?;
         let table = txn.open_table(OBJECTS_TABLE)?;
-        if let Some(data) = table.get(id)? {
+        if let Some(data) = table.get_owned(id)? {
             Ok(Some(deserialize_compressed(data.value())?))
         } else {
             Ok(None)
