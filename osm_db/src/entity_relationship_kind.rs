@@ -1,6 +1,5 @@
-use rusqlite::types::ToSqlOutput;
 use rusqlite::types::{FromSql, FromSqlError, FromSqlResult};
-use rusqlite::{types::ValueRef, ToSql};
+use rusqlite::{types::{Assign, ValueRef}, ToSql};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Hash, PartialEq, Eq, Serialize, Deserialize)]
@@ -11,13 +10,14 @@ pub enum EntityRelationshipKind {
 }
 
 impl ToSql for EntityRelationshipKind {
-    fn to_sql(&self) -> Result<ToSqlOutput<'_>, rusqlite::Error> {
+    fn to_sql(&self, a: Assign) -> Result<(), rusqlite::Error> {
         use EntityRelationshipKind::*;
-        match self {
-            OSMChild => Ok(0.into()),
-            Street => Ok(1.into()),
-            Address => Ok(2.into()),
-        }
+        let val = match self {
+            OSMChild => 0,
+            Street => 1,
+            Address => 2,
+        };
+        a.assign_int(val)
     }
 }
 
