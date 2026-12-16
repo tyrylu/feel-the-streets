@@ -2,7 +2,7 @@ use crate::Result;
 use chrono::{DateTime, Utc};
 use osm_api::BoundaryRect;
 use osm_db::AreaDatabase;
-use rusqlite::types::{FromSql, ToSql};
+use rusqlite::types::{Assign, FromSql, ToSql};
 use rusqlite::{Connection, Row};
 use serde::Serialize;
 use std::fmt::Display;
@@ -51,14 +51,15 @@ impl FromSql for AreaState {
 }
 
 impl ToSql for AreaState {
-    fn to_sql(&self) -> rusqlite::Result<rusqlite::types::ToSqlOutput<'_>> {
-        match self {
-            AreaState::Creating => Ok("creating".to_string().into()),
-            AreaState::ApplyingChanges => Ok("applying_changes".to_string().into()),
-            AreaState::GettingChanges => Ok("getting_changes".to_string().into()),
-            AreaState::Updated => Ok("updated".to_string().into()),
-            AreaState::Frozen => Ok("frozen".to_string().into()),
-        }
+    fn to_sql(&self, a: Assign) -> rusqlite::Result<()> {
+        let val = match self {
+            AreaState::Creating => "creating",
+            AreaState::ApplyingChanges => "applying_changes",
+            AreaState::GettingChanges => "getting_changes",
+            AreaState::Updated => "updated",
+            AreaState::Frozen => "frozen",
+        };
+        a.assign_transient_text(val)
     }
 }
 
