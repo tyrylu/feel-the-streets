@@ -14,7 +14,7 @@ def load_main_window():
         "app.message_dialog", "app.size_utils",
     )}
     dependencies["PySide6.QtWidgets"] = Mock(QMainWindow=object)
-    path = Path(__file__).resolve().parents[1] / "app" / "main_window.py"
+    path = Path(__file__).resolve().parents[1] / "main_window.py"
     spec = spec_from_file_location("app.main_window", path)
     module = module_from_spec(spec)
     with patch.dict(sys.modules, dependencies):
