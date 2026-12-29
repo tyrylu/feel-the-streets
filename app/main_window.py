@@ -110,7 +110,6 @@ class MainWindow(QMainWindow):
 
     def _download_database(self, area):
         self._downloader = AreaDatabaseDownloader(area)
-        self._area = area
         self._downloader.moveToThread(QApplication.instance().thread())
         self._downloader.download_progressed.connect(self._download_progress_callback)
         self._downloader.download_finished.connect(self._on_download_finished)
@@ -118,9 +117,9 @@ class MainWindow(QMainWindow):
 
     def _on_download_finished(self, res):
         if not res:
+            # Downloads are atomic, so the destination may still hold the previous map.
             QMessageBox.warning(self, _("Download failure"), _("Download of the selected area had failed."))
             self.close()
-            os.remove(AreaDatabase.path_for(self._area, server_side=False))
         else:
             self._on_map_ready()
 
