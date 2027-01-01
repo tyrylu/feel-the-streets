@@ -76,3 +76,8 @@ To know where you are, use the current location command invoked by the l key. If
 Moving by small steps is not always convenient, however. Because of this, you can press enter on an object in the nearby objects dialog and you'll move to it.
 
 You can also search by name using the ctrl+f shortcut, a much more advanced search is available using the advanced search (shortcut ctrl+shift+f).
+
+### Temporary bookmark
+Before exploring a side street, press Ctrl+Shift+B to remember your position and direction. Press Shift+B to return as often as you like. Both commands are in the Bookmarks menu.
+
+Setting a new temporary bookmark replaces the previous one. It has no name and disappears when you reload the area, switch areas or quit. Use Ctrl+B to save a named bookmark instead.

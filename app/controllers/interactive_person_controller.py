@@ -29,6 +29,7 @@ class InteractivePersonController:
         self._search_progress = None
         self._search_executor = None
         self._tracked_object = None
+        self._temporary_bookmark = None
         menu_service().register_menu_commands(self)
         cfg = config()
         make_config_option_switchable(_("Disallow leaving roads"), cfg.navigation, "disallow_leaving_roads", "alt+o")
@@ -277,8 +278,28 @@ class InteractivePersonController:
         self._person.move_to(LatLon(bookmark.latitude, bookmark.longitude), force=True)
         self._person.set_direction(bookmark.direction)
 
+    @menu_command(_("Bookmarks"), _("Set temporary bookmark"), "ctrl+shift+b")
+    def set_temporary_bookmark(self):
+        position = self._person.position
+        self._temporary_bookmark = (position.lat, position.lon, self._person.direction)
+        speech().speak(_("Temporary bookmark set."), interrupt=True)
+
+    @menu_command(_("Bookmarks"), _("Return to temporary bookmark"), "shift+b")
+    def return_to_temporary_bookmark(self):
+        if self._temporary_bookmark is None:
+            speech().speak(_("No temporary bookmark set."), interrupt=True)
+            return
+        lat, lon, direction = self._temporary_bookmark
+        if self._person.move_to(LatLon(lat, lon), force=True):
+            # A jump during automatic walking supersedes the pending distance report.
+            self.stop_search_for_interesting()
+            self._report_search_result = False
+            self._person.set_direction(direction)
+            speech().speak(_("Returned to the temporary bookmark."))
+
     def _go_looking_for_interesting(self, movement_fn):
         self._search_for_interesting = True
+        self._report_search_result = True
         found_interesting = False
         step_length = config().navigation.step_length
         stop_after = config().navigation.stop_interesting_object_search_after
@@ -296,6 +317,8 @@ class InteractivePersonController:
             movement_fn()
             distance += step_length
             QApplication.processEvents()
+        if not self._report_search_result:
+            return
         if found_interesting:
             speech().speak(_("Interesting object found after {} meters.").format(format_number(distance, config().presentation.distance_decimal_places)))
         else:
@@ -413,6 +436,7 @@ class InteractivePersonController:
     def reset(self, person):
         self._person = person
         self._tracked_object = None
+        self._temporary_bookmark = None
 
     def _tracked_object_changed(self, sender, entity):
         self._tracked_object = entity
